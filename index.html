@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Tic-Tac-Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        
+        .setup-screen {
+            text-align: center;
+        }
+        
+        .input-group {
+            margin: 20px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .input-group input {
+            padding: 12px 20px;
+            font-size: 1.1em;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 300px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #764ba2;
+            transform: scale(1.05);
+        }
+        
+        .start-btn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .game-screen {
+            display: none;
+        }
+        
+        .turn-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .current-player {
+            color: #667eea;
+            text-decoration: underline;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 0 auto;
+            max-width: 600px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .cell-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .cell.flipped .cell-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .cell-front, .cell-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3em;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .cell-front {
+            background: var(--cell-color);
+        }
+        
+        .cell-back {
+            background: white;
+            transform: rotateY(180deg);
+            flex-direction: column;
+            padding: 15px;
+            font-size: 1em;
+        }
+        
+        .question-text {
+            font-size: 0.95em;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            line-height: 1.4;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            overflow-y: auto;
+        }
+        
+        .audio-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .audio-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .red-btn, .green-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .red-btn {
+            background: #e74c3c;
+        }
+        
+        .red-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        .green-btn {
+            background: #27ae60;
+        }
+        
+        .green-btn:hover {
+            background: #229954;
+            transform: scale(1.05);
+        }
+        
+        .cell.answered {
+            pointer-events: none;
+        }
+        
+        .cell.red .cell-front {
+            background: #e74c3c !important;
+        }
+        
+        .cell.marked .cell-front {
+            font-size: 4em;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .winner-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .winner-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            animation: celebration 0.5s ease-out;
+        }
+        
+        @keyframes celebration {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .winner-content h2 {
+            font-size: 3em;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+        
+        .winner-content p {
+            font-size: 1.5em;
+            color: #333;
+        }
+        
+        .reset-btn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .question-icon {
+            font-size: 4em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Educational Tic-Tac-Toe</h1>
+        
+        <div class="setup-screen" id="setupScreen">
+            <div class="input-group">
+                <label for="player1">Player 1 Name:</label>
+                <input type="text" id="player1" placeholder="Enter name" required>
+            </div>
+            <div class="input-group">
+                <label for="player2">Player 2 Name:</label>
+                <input type="text" id="player2" placeholder="Enter name" required>
+            </div>
+            <button class="start-btn" onclick="startGame()">Start Game</button>
+        </div>
+        
+        <div class="game-screen" id="gameScreen">
+            <div class="turn-indicator">
+                <span id="turnText">Current turn: <span class="current-player" id="currentPlayer"></span></span>
+            </div>
+            <div class="board" id="board"></div>
+            <button class="reset-btn" onclick="resetGame()" style="display: block; margin: 30px auto 0;">New Game</button>
+        </div>
+    </div>
+    
+    <div class="winner-modal" id="winnerModal">
+        <div class="winner-content">
+            <h2>🎉 Congratulations! 🎉</h2>
+            <p id="winnerText"></p>
+            <button class="reset-btn" onclick="resetGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "What are all these words describing? impasto, stippling, scumbling, hatching.",
+            "She is a French American sculptor drawn to spiders as a theme, reflecting her family's weaving heritage. One of her monumental bronze-cast spiders stands at the Guggenheim Museum in Bilbao.",
+            "She is a renowned author who created one of the most celebrated book series centred on magic, fantasy, and friendship. The series comprises seven books, each of which has been adapted for the cinema.",
+            "This genre of music lacks a fixed structure, features a wide range of instruments, and gives significant importance to improvisation.",
+            "This New York–based painter uses a wide range of colours in his stunning, thought-provoking works, which have a powerful visual impact on the public.",
+            "This Galician illustrator achieved recognition through the 2024 Comic Award for the book El Cuerpo de Cristo.",
+            "It's considered the most read book in history",
+            "He plays guitar in an Australian rock band. He is also widely recognised for performing on stage in a school uniform, including a cap and shorts.",
+            "It is an English ska and pop band from Camden Town, London, formed in the 1970s. One of their best-known singles is 'One Step Beyond'."
+        ];
+        
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', 
+            '#FFA07A', '#98D8C8', '#F7DC6F',
+            '#BB8FCE', '#85C1E2', '#F8B739'
+        ];
+        
+        let player1Name = '';
+        let player2Name = '';
+        let currentPlayer = 1;
+        let board = Array(9).fill(null);
+        let gameActive = true;
+        
+        function startGame() {
+            player1Name = document.getElementById('player1').value.trim();
+            player2Name = document.getElementById('player2').value.trim();
+            
+            if (!player1Name || !player2Name) {
+                alert('Please enter both player names!');
+                return;
+            }
+            
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            updateTurnIndicator();
+            createBoard();
+        }
+        
+        function createBoard() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.innerHTML = `
+                    <div class="cell-inner">
+                        <div class="cell-front" style="--cell-color: ${colors[i]}">
+                            <div class="question-icon">?</div>
+                        </div>
+                        <div class="cell-back">
+                            <div class="question-text">${questions[i]}</div>
+                            <button class="audio-btn" onclick="speakQuestion(${i})">🔊 Play Audio</button>
+                            <div class="action-buttons">
+                                <button class="red-btn" onclick="markRed(${i})">❌ Wrong</button>
+                                <button class="green-btn" onclick="markSymbol(${i})">✓ Correct</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                cell.addEventListener('click', function() {
+                    if (!this.classList.contains('answered') && !this.classList.contains('flipped') && gameActive) {
+                        this.classList.add('flipped');
+                    }
+                });
+                
+                boardEl.appendChild(cell);
+            }
+        }
+        
+        function speakQuestion(index) {
+            const utterance = new SpeechSynthesisUtterance(questions[index]);
+            utterance.lang = 'en-GB';
+            utterance.rate = 0.9;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        }
+        
+        function markRed(index) {
+            const cells = document.querySelectorAll('.cell');
+            cells[index].classList.add('answered', 'red');
+            cells[index].classList.remove('flipped');
+            board[index] = 'red';
+            
+            setTimeout(() => {
+                checkWinner();
+                if (gameActive) {
+                    switchPlayer();
+                }
+            }, 300);
+        }
+        
+        function markSymbol(index) {
+            const symbol = currentPlayer === 1 ? 'X' : 'O';
+            const cells = document.querySelectorAll('.cell');
+            
+            board[index] = symbol;
+            cells[index].classList.add('answered', 'marked');
+            cells[index].classList.remove('flipped');
+            
+            const front = cells[index].querySelector('.cell-front');
+            front.innerHTML = symbol;
+            front.style.background = currentPlayer === 1 ? '#3498db' : '#e67e22';
+            
+            setTimeout(() => {
+                checkWinner();
+                if (gameActive) {
+                    switchPlayer();
+                }
+            }, 300);
+        }
+        
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updateTurnIndicator();
+        }
+        
+        function updateTurnIndicator() {
+            const name = currentPlayer === 1 ? player1Name : player2Name;
+            document.getElementById('currentPlayer').textContent = name;
+        }
+        
+        function checkWinner() {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            
+            for (let pattern of winPatterns) {
+                const [a, b, c] = pattern;
+                
+                if (board[a] === 'red' && board[b] === 'red' && board[c] === 'red') {
+                    const winner = currentPlayer === 1 ? player1Name : player2Name;
+                    announceWinner(winner);
+                    return;
+                }
+                
+                if (board[a] && board[a] !== 'red' && 
+                    board[a] === board[b] && board[a] === board[c]) {
+                    const winner = board[a] === 'X' ? player1Name : player2Name;
+                    announceWinner(winner);
+                    return;
+                }
+            }
+        }
+        
+        function announceWinner(winner) {
+            gameActive = false;
+            document.getElementById('winnerText').textContent = `${winner} wins!`;
+            document.getElementById('winnerModal').style.display = 'flex';
+            
+            playCelebrationSound();
+        }
+        
+        function playCelebrationSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const duration = 5;
+            const startTime = audioContext.currentTime;
+            
+            for (let i = 0; i < 20; i++) {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                const freq = 200 + Math.random() * 800;
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                
+                const time = startTime + (i * duration / 20);
+                gain.gain.setValueAtTime(0.1, time);
+                gain.gain.exponentialRampToValueAtTime(0.01, time + 0.2);
+                
+                osc.start(time);
+                osc.stop(time + 0.2);
+            }
+        }
+        
+        function resetGame() {
+            board = Array(9).fill(null);
+            currentPlayer = 1;
+            gameActive = true;
+            document.getElementById('winnerModal').style.display = 'none';
+            document.getElementById('setupScreen').style.display = 'block';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('player1').value = '';
+            document.getElementById('player2').value = '';
+            speechSynthesis.cancel();
+        }
+    </script>
+</body>
+</html>
